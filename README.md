@@ -9,22 +9,43 @@ This is a single static file (`index.html`, vanilla JavaScript). The Android
 app speaks the exact same sync protocol, so web and Android users can watch
 in the same room together.
 
+## Features
+
+- **Video queue** — add videos with "Add to queue"; the list shows thumbnails
+  and who added each video. Tap an item to play it now, or remove it. When
+  the current video ends, the host automatically plays the next queued video.
+- **Reactions** — heart, thumbs up, star and flame buttons send a reaction
+  that floats up over the video for everyone in the room.
+- **Host lock** — the host can turn on "Only host can control" so only the
+  host can load, play, pause, seek and change speed. Everyone can still chat,
+  react and add to the queue.
+- **QR invite** — the share button opens an invite sheet with a QR code, the
+  room code and copy buttons for the room link and code.
+- **Recent rooms** — the home screen lists up to 5 recently joined rooms for
+  one-tap rejoining (stored locally in `wt_recent_rooms`).
+- **Speed sync** — playback speed (0.5x–2x) is shared with the room, so
+  everyone watches at the same speed and position.
+- **Typing indicator** — the chat shows who is currently typing.
+
 **Live:** https://techbotinc.github.io/Watch2gether/
 
 ## How sync works
 
 - Backend is **Firebase Realtime Database** (Spark free plan). Each room is
   one node, `rooms/{CODE}`, with three children:
-  - `state` — `{ videoId, isPlaying, position, sentAt, by }`. Anyone loading,
+  - `state` — `{ videoId, isPlaying, position, sentAt, by, action, playbackRate }`. Anyone loading,
     playing, pausing or seeking writes the new state immediately; the host
     (earliest-joined member) also writes a heartbeat every 5 seconds while
     playing. Receivers extrapolate the position from `sentAt` and correct
     drift beyond 1.5 seconds. A late joiner reads `state` once, then listens
     for changes, so they land at the right moment.
-  - `presence/{clientId}` — `{ name, joinedAt }`, removed automatically on
+  - `presence/{clientId}` — `{ name, joinedAt, typing }`, removed automatically on
     disconnect (`onDisconnect().remove()`). Powers the "N watching" count and
     the joined/left lines in chat.
   - `messages/{pushId}` — `{ clientId, name, text, ts }`, last 50 shown.
+  - `queue/{pushId}` — `{ videoId, addedBy, addedByName, ts }`, played in
+    order; `reactions/{pushId}` — `{ clientId, name, type, ts }`;
+    `settings` — `{ hostLock, hostId }` for the host lock.
 - Echo suppression: while applying a remote change, the local player does not
   write it back, so sync never loops. Your own state writes are recognised
   by the `by` client id and ignored on the way back in.
