@@ -26,6 +26,20 @@ in the same room together.
 - **Speed sync** — playback speed (0.5x–2x) is shared with the room, so
   everyone watches at the same speed and position.
 - **Typing indicator** — the chat shows who is currently typing.
+- **Audio-only by default (low data)** — every fresh load and room entry
+  starts in audio-only mode: the player area shows blurred artwork with a
+  headphones icon, "Audio only (low data)" and a play/pause indicator, while
+  the hidden YouTube player keeps playing in sync. Tap the artwork or the
+  "Watch video" button to see the video; "Audio only" switches back. The
+  choice is personal (allowed even under host lock), is not saved across
+  fresh loads, and is shown to the room as a headphone/videocam badge on
+  each presence avatar (`presence/{clientId}/mode`). Audio mode also asks
+  YouTube for its lowest playback quality — that is a hint YouTube may
+  ignore, so data savings are not guaranteed.
+- **Chat above the keyboard** — on mobile the room height follows the
+  visual viewport, so when the on-screen keyboard opens the chat list
+  shrinks and the message input stays pinned visible above the keyboard,
+  scrolled to the latest message.
 
 **Live:** https://techbotinc.github.io/Watch2gether/
 
@@ -39,7 +53,7 @@ in the same room together.
     playing. Receivers extrapolate the position from `sentAt` and correct
     drift beyond 1.5 seconds. A late joiner reads `state` once, then listens
     for changes, so they land at the right moment.
-  - `presence/{clientId}` — `{ name, joinedAt, typing }`, removed automatically on
+  - `presence/{clientId}` — `{ name, joinedAt, typing, mode }` (`mode` is `"audio"` or `"video"`), removed automatically on
     disconnect (`onDisconnect().remove()`). Powers the "N watching" count and
     the joined/left lines in chat.
   - `messages/{pushId}` — `{ clientId, name, text, ts }`, last 50 shown.
